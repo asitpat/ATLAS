@@ -14,6 +14,7 @@ from .termination import aircraft_status
 try:
     import gymnasium as gym
     import numpy as np
+
     _EnvBase = gym.Env
 except ImportError:
     np = None
@@ -70,7 +71,8 @@ class AircraftWaypointEnv(_EnvBase):
         self.steps, self.done = 0, False
         self.mission.update(self._state)
         observation = self._observation()
-        if np is not None: observation = np.asarray(observation, dtype=np.float32)
+        if np is not None:
+            observation = np.asarray(observation, dtype=np.float32)
         return observation, {"seed": self.seed_value}
 
     def step(self, action):
@@ -83,6 +85,7 @@ class AircraftWaypointEnv(_EnvBase):
         self.mission.update(self._state)
         self.steps += 1
         distance = self._distance()
+        observation = self._observation()
         terminated, truncated, reached, unsafe = aircraft_status(
             self._state, self.mission, self.steps, self.config.max_episode_steps
         )
@@ -93,11 +96,17 @@ class AircraftWaypointEnv(_EnvBase):
             reach_radius_m=self.config.reach_radius_m,
             fuel_burn_kg_s=self.aircraft.fuel_burn_kg_s,
             timestep_s=self.config.timestep_s,
+            heading_error=abs(float(observation[6])),
+            altitude_fraction=float(observation[0]),
             reached=reached,
             unsafe=unsafe,
         )
         return (
-            (np.asarray(self._observation(), dtype=np.float32) if np is not None else self._observation()),
+            (
+                np.asarray(observation, dtype=np.float32)
+                if np is not None
+                else observation
+            ),
             reward,
             terminated,
             truncated,
@@ -105,8 +114,10 @@ class AircraftWaypointEnv(_EnvBase):
                 "distance_to_waypoint_m": distance,
                 "steps": self.steps,
                 "success": reached,
-                "failure": unsafe, "time_s": self._state.time_s,
-                "x_m": self._state.x_m, "y_m": self._state.y_m,
+                "failure": unsafe,
+                "time_s": self._state.time_s,
+                "x_m": self._state.x_m,
+                "y_m": self._state.y_m,
                 "altitude_m": self._state.altitude_m,
             },
         )

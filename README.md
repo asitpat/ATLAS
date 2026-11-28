@@ -71,6 +71,25 @@ To run the F-22 performance example and write a CSV to the outputs directory:
 python examples/aircraft/f22_performance.py
 ```
 
+### PPO aircraft control
+
+ATLAS includes a small Gymnasium-compatible PPO workflow. It trains a controller
+inside the aircraft simulator, then runs a deterministic policy rollout to
+produce the final trajectory CSV.
+
+```bash
+python -m pip install ".[rl-train]"
+python examples/aircraft/rl_baseline.py
+python scripts/train_aircraft_rl.py
+python scripts/optimize_aircraft.py
+python scripts/compare_aircraft_rollouts.py
+```
+
+The current example uses the F-22 record from
+`datasets/aircraft/military.csv`. It writes `outputs/f22_baseline.csv` and
+`outputs/f22_optimized.csv`; both contain time, 3D position, altitude, actions,
+reward, waypoint distance, and success/failure fields.
+
 ### Docker Compose workflow
 
 The repository includes a simple Compose service named `atlas` in `docker-compose.yml`. It builds the image from the local Dockerfile, mounts the repository into `/app`, and starts an interactive shell by default.
@@ -121,6 +140,12 @@ python -m pytest -q
 ```
 
 The suite includes physics checks plus focused aircraft and satellite tests for mission profiles, aerodynamics, decay, maneuver handling, and simulation state updates.
+
+The RL environment can be imported with:
+
+```python
+from simulation.rl import AircraftWaypointEnv, AircraftEnvConfig
+```
 
 ## Documentation
 
