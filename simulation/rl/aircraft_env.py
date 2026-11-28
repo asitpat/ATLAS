@@ -11,8 +11,16 @@ from .rewards import waypoint_reward
 from .spaces import make_spaces
 from .termination import aircraft_status
 
+try:
+    import gymnasium as gym
+    import numpy as np
+    _EnvBase = gym.Env
+except ImportError:
+    np = None
+    _EnvBase = object
 
-class AircraftWaypointEnv:
+
+class AircraftWaypointEnv(_EnvBase):
     observation_names = (
         "altitude_fraction",
         "speed_fraction",
@@ -61,7 +69,9 @@ class AircraftWaypointEnv:
         )
         self.steps, self.done = 0, False
         self.mission.update(self._state)
-        return self._observation(), {"seed": self.seed_value}
+        observation = self._observation()
+        if np is not None: observation = np.asarray(observation, dtype=np.float32)
+        return observation, {"seed": self.seed_value}
 
     def step(self, action):
         if self.done:
@@ -87,7 +97,7 @@ class AircraftWaypointEnv:
             unsafe=unsafe,
         )
         return (
-            self._observation(),
+            (np.asarray(self._observation(), dtype=np.float32) if np is not None else self._observation()),
             reward,
             terminated,
             truncated,
@@ -95,7 +105,9 @@ class AircraftWaypointEnv:
                 "distance_to_waypoint_m": distance,
                 "steps": self.steps,
                 "success": reached,
-                "failure": unsafe,
+                "failure": unsafe, "time_s": self._state.time_s,
+                "x_m": self._state.x_m, "y_m": self._state.y_m,
+                "altitude_m": self._state.altitude_m,
             },
         )
 

@@ -8,14 +8,21 @@ version = "0.4.0"
 description = "Aerospace performance and satellite dynamics simulation framework"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "pandas",
-    "matplotlib",
-]
+dependencies = ["pandas", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+rl = ["gymnasium"]
+rl-train = ["gymnasium", "stable-baselines3"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["aerospace*", "analytics*", "simulation*", "api*", "database*", "tui*", "scripts*"]
+include = [
+    "aerospace*",
+    "analytics*",
+    "simulation*",
+    "api*",
+    "database*",
+    "tui*",
+    "scripts*",
+]
