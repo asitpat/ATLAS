@@ -12,6 +12,7 @@ def export_rollout(records, filepath):
                 "reward": record["reward"],
                 "action_climb": record["action"][0],
                 "action_heading": record["action"][1],
+                "action_throttle": record["action"][2],
                 "distance_to_waypoint_m": record.get("distance_to_waypoint_m", 0.0),
                 "success": record.get("success", False),
                 "failure": record.get("failure", False),

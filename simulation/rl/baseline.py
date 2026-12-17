@@ -9,4 +9,4 @@ def waypoint_policy(observation):
     heading_action = max(-1.0, min(1.0, heading_error / math.radians(30.0)))
     altitude = observation[0]
     climb_action = 0.5 if altitude < 0.25 else (-0.25 if altitude > 0.75 else 0.0)
-    return (climb_action, heading_action)
+    return (climb_action, heading_action, 1.0)

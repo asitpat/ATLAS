@@ -47,6 +47,7 @@ class AircraftWaypointEnv(_EnvBase):
         if not waypoints:
             raise ValueError("waypoints must contain at least one waypoint")
         self.aircraft, self._initial_state = aircraft, initial_state
+        self._maximum_thrust_n = aircraft.thrust_n
         self._waypoint_data, self.config, self.seed_value = (
             tuple(waypoints),
             config or AircraftEnvConfig(),
@@ -78,9 +79,11 @@ class AircraftWaypointEnv(_EnvBase):
     def step(self, action):
         if self.done:
             raise RuntimeError("episode is finished; call reset()")
-        climb, heading = self._action(action)
+        climb, heading, throttle = self._action(action)
         previous_distance = self._distance()
         self._state.climb_rate_ms, self._state.heading_deg = climb, heading
+        # Throttle is applied for this step only; the source aircraft remains unchanged.
+        self.aircraft.thrust_n = self._maximum_thrust_n * throttle
         self.simulation.step()
         self.mission.update(self._state)
         self.steps += 1
@@ -123,12 +126,14 @@ class AircraftWaypointEnv(_EnvBase):
         )
 
     def _action(self, action):
-        if len(action) != 2:
-            raise ValueError("action must contain climb and heading commands")
+        if len(action) not in (2, 3):
+            raise ValueError("action must contain climb, heading, and optional throttle commands")
+        if len(action) == 2:
+            action = (*action, 1.0)
         values = [max(-1.0, min(1.0, float(value))) for value in action]
         return values[0] * self.config.max_climb_rate_ms, (
             self._state.heading_deg + values[1] * self.config.heading_step_deg
-        ) % 360.0
+        ) % 360.0, (values[2] + 1.0) / 2.0
 
     def _distance(self):
         return float(self.mission.status(self._state)["distance_to_waypoint_m"])

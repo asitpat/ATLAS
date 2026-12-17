@@ -21,7 +21,7 @@ env = AircraftWaypointEnv(
 model = PPO(
     "MlpPolicy", env, n_steps=512, batch_size=64, learning_rate=3e-4, verbose=1, seed=7
 )
-model.learn(total_timesteps=10_000)
+model.learn(total_timesteps=100_000)
 checkpoint = root / "outputs" / "aircraft_ppo"
 model.save(checkpoint)
 observation, _ = env.reset(seed=8)
